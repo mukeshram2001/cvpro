@@ -39,8 +39,8 @@ const OptimizedResumeDisplay: React.FC<OptimizedResumeDisplayProps> = ({ resume,
   return (
     <div className="w-full max-w-6xl mx-auto animate-fade-in p-4">
       {/* Header */}
-      <div className="flex justify-between items-center mb-8 gap-4">
-        <div>
+      <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <div className="order-2 md:order-1">
           <ModernButton
             variant="secondary"
             onClick={onBackToResults}
@@ -50,12 +50,12 @@ const OptimizedResumeDisplay: React.FC<OptimizedResumeDisplayProps> = ({ resume,
           </ModernButton>
         </div>
         
-        <div className="text-center">
-          <h1 className="text-3xl lg:text-4xl font-black text-gradient-primary mb-2">Perfect Your Resume with AI Intelligence</h1>
-          <p className="text-muted-foreground">Optimized for ATS and human reviewers</p>
+        <div className="text-center order-1 md:order-2">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-gradient-primary mb-2">Perfect Your Resume with AI Intelligence</h1>
+          <p className="text-sm text-muted-foreground">Optimized for ATS and human reviewers</p>
         </div>
         
-        <div>
+        <div className="order-3">
           <ModernButton
             variant="primary"
             onClick={handleDownloadDocx}

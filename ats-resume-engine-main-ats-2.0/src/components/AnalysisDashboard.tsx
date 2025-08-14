@@ -1,28 +1,25 @@
-// src/components/EnhancedMindBlowingAnalysisDashboard.tsx
-import React, { useState, useEffect } from 'react';
-import { AnalysisResult } from '@/types/analysis'; // Adjust path as needed
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { AnalysisResult } from '@/types/analysis';
+import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
 import { ArrowLeft, Target, Shield, Star, Zap, Search, User, CheckCircle, AlertTriangle, TrendingUp, Award, Brain, BarChart3 } from 'lucide-react';
 
-// --- Self-contained EnhancedModernCard Component ---
+// --- EnhancedModernCard Component with Modern Shape ---
 interface EnhancedModernCardProps {
   children: React.ReactNode;
   className?: string;
   variant?: 'default' | 'floating' | 'accent';
-  accentColor?: string; // e.g., 'from-blue-500 to-cyan-500'
+  accentColor?: string;
 }
-
-const EnhancedModernCard: React.FC<EnhancedModernCardProps> = ({ 
-  children, 
-  className = '', 
+const EnhancedModernCard: React.FC<EnhancedModernCardProps> = React.memo(({
+  children,
+  className = '',
   variant = 'default',
   accentColor = 'from-gray-300 to-gray-400'
 }) => {
   const [particles, setParticles] = useState<Array<{id: number, x: number, y: number, size: number, duration: number, delay: number, hue: number}>>([]);
-
   useEffect(() => {
     if (variant === 'accent') {
-      const newParticles = Array.from({ length: 35 }, (_, i) => ({
+      const newParticles = Array.from({ length: 20 }, (_, i) => ({
         id: i,
         x: Math.random() * 100,
         y: Math.random() * 100,
@@ -40,14 +37,12 @@ const EnhancedModernCard: React.FC<EnhancedModernCardProps> = ({
       setParticles(newParticles);
     }
   }, [variant, accentColor]);
-
-  const baseClasses = "relative bg-white/90 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border border-white overflow-hidden transition-all duration-500";
+  const baseClasses = "relative bg-white/90 backdrop-blur-md rounded-[40px] p-6 md:p-8 shadow-2xl border border-white overflow-hidden transition-all duration-500";
   const variantClasses = variant === 'floating' 
     ? "hover:shadow-2xl hover:-translate-y-3 group" 
     : variant === 'accent' 
       ? "" 
       : "";
-
   return (
     <motion.div
       className={`${baseClasses} ${variantClasses} ${className}`}
@@ -56,11 +51,10 @@ const EnhancedModernCard: React.FC<EnhancedModernCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: "easeOut" }}
     >
-      {/* Enhanced Accent Glow for 'accent' variant */}
       {variant === 'accent' && (
         <>
           <motion.div 
-            className="absolute inset-0 rounded-3xl opacity-20 blur-3xl"
+            className="absolute inset-0 rounded-[40px] opacity-20 blur-3xl"
             animate={{ 
               scale: [1, 1.1, 1],
               opacity: [0.2, 0.35, 0.2]
@@ -73,9 +67,7 @@ const EnhancedModernCard: React.FC<EnhancedModernCardProps> = ({
           >
             <div className={`absolute inset-0 bg-gradient-to-br ${accentColor}`}></div>
           </motion.div>
-          
-          {/* Enhanced Floating Particles */}
-          <div className="absolute inset-4 overflow-hidden rounded-3xl pointer-events-none">
+          <div className="absolute inset-4 overflow-hidden rounded-[40px] pointer-events-none">
             {particles.map((particle) => (
               <motion.div
                 key={particle.id}
@@ -107,14 +99,12 @@ const EnhancedModernCard: React.FC<EnhancedModernCardProps> = ({
           </div>
         </>
       )}
-      
-      {/* Enhanced Shine Effect for 'floating' variant */}
       {variant === 'floating' && (
         <>
-          <div className="absolute inset-0 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-15 transition-opacity duration-500">
+          <div className="absolute inset-0 rounded-[40px] overflow-hidden opacity-0 group-hover:opacity-15 transition-opacity duration-500">
             <div className="absolute inset-0 bg-gradient-to-br from-white via-gray-100 to-gray-200"></div>
           </div>
-          <div className="absolute inset-0 rounded-3xl overflow-hidden opacity-0 group-hover:opacity-10 transition-opacity duration-500">
+          <div className="absolute inset-0 rounded-[40px] overflow-hidden opacity-0 group-hover:opacity-10 transition-opacity duration-500">
             <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent,rgba(255,255,255,0.9),transparent)] translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out"></div>
           </div>
         </>
@@ -124,54 +114,48 @@ const EnhancedModernCard: React.FC<EnhancedModernCardProps> = ({
       </div>
     </motion.div>
   );
-};
-// --- End EnhancedModernCard Component ---
+});
 
-// --- Self-contained EnhancedAnimatedCircularScore Component ---
+// --- EnhancedAnimatedCircularScore Component ---
 interface EnhancedAnimatedCircularScoreProps {
   score: number;
   size?: number;
   strokeWidth?: number;
 }
-
-const EnhancedAnimatedCircularScore: React.FC<EnhancedAnimatedCircularScoreProps> = ({ 
-  score, 
-  size = 190, 
-  strokeWidth = 14 
+const EnhancedAnimatedCircularScore: React.FC<EnhancedAnimatedCircularScoreProps> = React.memo(({
+  score,
+  size = 190,
+  strokeWidth = 14
 }) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const offset = circumference - (score / 100) * circumference;
-
   const [rings, setRings] = useState<Array<{id: number, size: number, duration: number, delay: number, color: string}>>([]);
   const [particles, setParticles] = useState<Array<{id: number, angle: number, distance: number, size: number, duration: number, hue: number}>>([]);
-
+  
   useEffect(() => {
-    // Create concentric rings
-    const newRings = Array.from({ length: 4 }, (_, i) => ({
+    const newRings = Array.from({ length: 3 }, (_, i) => ({
       id: i,
       size: size + i * 40,
       duration: 12 + i * 3,
       delay: i * 0.7,
-      color: i % 2 === 0 ? '#3b82f6' : '#8b5cf6' // Alternate blue and purple
+      color: i % 2 === 0 ? '#3b82f6' : '#8b5cf6'
     }));
     setRings(newRings);
-
-    // Create orbiting particles
-    const newParticles = Array.from({ length: 45 }, (_, i) => ({
+    
+    const newParticles = Array.from({ length: 25 }, (_, i) => ({
       id: i,
       angle: Math.random() * 360,
       distance: radius + 35 + Math.random() * 45,
       size: Math.random() * 7 + 2,
       duration: 2 + Math.random() * 6,
-      hue: (i * 15) % 360 // Spread hues
+      hue: (i * 15) % 360
     }));
     setParticles(newParticles);
   }, [size, radius]);
-
+  
   return (
     <div className="relative inline-flex items-center justify-center">
-      {/* Hyperspace Rings */}
       {rings.map((ring) => (
         <motion.div
           key={`ring-${ring.id}`}
@@ -194,8 +178,6 @@ const EnhancedAnimatedCircularScore: React.FC<EnhancedAnimatedCircularScoreProps
           }}
         />
       ))}
-
-      {/* Orbiting Particles */}
       {particles.map((particle) => {
         const radian = (particle.angle * Math.PI) / 180;
         const x = Math.cos(radian) * particle.distance;
@@ -225,8 +207,13 @@ const EnhancedAnimatedCircularScore: React.FC<EnhancedAnimatedCircularScoreProps
           />
         );
       })}
-
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="transform -rotate-90">
+      <svg 
+        width={size} 
+        height={size} 
+        viewBox={`0 0 ${size} ${size}`} 
+        className="transform -rotate-90"
+        style={{ maxWidth: '100%', height: 'auto' }}
+      >
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -244,17 +231,18 @@ const EnhancedAnimatedCircularScore: React.FC<EnhancedAnimatedCircularScoreProps
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           fill="none"
-          initial={{ strokeDasharray: circumference, strokeDashoffset: circumference }}
+          strokeDasharray={circumference}
+          initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset: offset }}
           transition={{ duration: 2.5, ease: "easeOut" }}
         />
         <defs>
           <linearGradient id="enhancedScoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#3b82f6" /> {/* blue-500 */}
-            <stop offset="25%" stopColor="#8b5cf6" /> {/* violet-500 */}
-            <stop offset="50%" stopColor="#ec4899" /> {/* pink-500 */}
-            <stop offset="75%" stopColor="#06b6d4" /> {/* cyan-500 */}
-            <stop offset="100%" stopColor="#10b981" /> {/* emerald-500 */}
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="25%" stopColor="#8b5cf6" />
+            <stop offset="50%" stopColor="#ec4899" />
+            <stop offset="75%" stopColor="#06b6d4" />
+            <stop offset="100%" stopColor="#10b981" />
           </linearGradient>
         </defs>
       </svg>
@@ -273,26 +261,24 @@ const EnhancedAnimatedCircularScore: React.FC<EnhancedAnimatedCircularScoreProps
       </div>
     </div>
   );
-};
-// --- End EnhancedAnimatedCircularScore Component ---
+});
 
 // --- Enhanced ScoreCard Component ---
-interface EnhancedScoreCardProps { 
-  icon: React.ElementType; 
-  label: string; 
-  score: number; 
-  max: number; 
-  color: string; // Tailwind gradient classes e.g., 'from-blue-500 to-blue-600'
+interface EnhancedScoreCardProps {
+  icon: React.ElementType;
+  label: string;
+  score: number;
+  max: number;
+  color: string;
   description: string;
 }
-
-const EnhancedScoreCard: React.FC<EnhancedScoreCardProps> = ({ icon: Icon, label, score, max, color, description }) => {
-  const percentage = (score / max) * 100;
+const EnhancedScoreCard: React.FC<EnhancedScoreCardProps> = React.memo(({ icon: Icon, label, score, max, color, description }) => {
+  const clampedScore = Math.min(score, max);
+  const percentage = (clampedScore / max) * 100;
   const [isHovered, setIsHovered] = useState(false);
-  
   return (
     <motion.div
-      className="group relative bg-white rounded-2xl p-5 md:p-6 shadow-xl border border-gray-100 overflow-hidden"
+      className="group relative bg-white rounded-[24px] md:rounded-[32px] p-4 md:p-6 shadow-xl border border-gray-100 overflow-hidden score-card-square"
       initial={{ opacity: 0, y: 25 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
@@ -300,20 +286,18 @@ const EnhancedScoreCard: React.FC<EnhancedScoreCardProps> = ({ icon: Icon, label
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
     >
-      {/* Enhanced Hover Glow Effect */}
       <motion.div 
-        className="absolute inset-0 rounded-2xl opacity-0"
+        className="absolute inset-0 rounded-[24px] md:rounded-[32px] opacity-0"
         style={{ 
           background: `radial-gradient(circle at center, ${color.split(' ')[0].replace('from-', '')}40, transparent 70%)` 
         }}
         animate={{ opacity: isHovered ? 0.5 : 0 }}
         transition={{ duration: 0.4 }}
       />
-
       <div className="relative z-10">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-3 md:mb-4">
           <motion.div 
-            className={`w-14 h-14 ${color} rounded-xl flex items-center justify-center shadow-lg`}
+            className={`w-12 h-12 md:w-14 md:h-14 ${color} rounded-xl md:rounded-2xl flex items-center justify-center shadow-lg`}
             animate={isHovered ? { 
               scale: 1.2,
               rotate: [0, 15, -15, 0],
@@ -329,22 +313,22 @@ const EnhancedScoreCard: React.FC<EnhancedScoreCardProps> = ({ icon: Icon, label
               boxShadow: { duration: 1.2 }
             }}
           >
-            <Icon className="w-7 h-7 text-white" />
+            <Icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
           </motion.div>
           <div className="text-right">
             <motion.div 
-              className="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-gray-800 to-gray-900"
+              className="text-2xl md:text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-gray-800 to-gray-900"
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.3, type: "spring", stiffness: 220 }}
             >
-              {score}
+              {clampedScore}
             </motion.div>
             <div className="text-xs font-medium text-gray-500">/{max}</div>
           </div>
         </div>
-        <h3 className="text-lg font-bold text-gray-900 mb-2">{label}</h3>
-        <p className="text-xs text-gray-600 mb-4">{description}</p>
+        <h3 className="text-base md:text-lg font-bold text-gray-900 mb-1 md:mb-2">{label}</h3>
+        <p className="text-xs text-gray-600 mb-3 md:mb-4">{description}</p>
         <div className="relative pt-1">
           <div className="flex justify-between mb-1">
             <span className="text-xs font-semibold text-gray-700">0</span>
@@ -358,14 +342,13 @@ const EnhancedScoreCard: React.FC<EnhancedScoreCardProps> = ({ icon: Icon, label
             </motion.span>
             <span className="text-xs font-semibold text-gray-700">{max}</span>
           </div>
-          <div className="overflow-hidden h-3.5 text-xs flex rounded-full bg-gray-200 shadow-inner">
+          <div className="overflow-hidden h-2.5 md:h-3.5 text-xs flex rounded-full bg-gray-200 shadow-inner">
             <motion.div 
               className={`shadow-md rounded-full relative ${color}`}
               style={{ width: '0%' }}
               animate={{ width: `${percentage}%` }}
               transition={{ duration: 1.6, ease: "easeOut", delay: 0.4 }}
             >
-              {/* Enhanced Animated highlight */}
               <motion.div
                 className="absolute inset-0 rounded-full opacity-40"
                 style={{
@@ -380,188 +363,250 @@ const EnhancedScoreCard: React.FC<EnhancedScoreCardProps> = ({ icon: Icon, label
       </div>
     </motion.div>
   );
-};
-// --- End Enhanced ScoreCard Component ---
+});
 
-interface EnhancedMindBlowingAnalysisDashboardProps {
+interface AnalysisDashboardProps {
   results: AnalysisResult;
   onBack: () => void;
   onBuildResume?: () => void;
   optimizationLevel: 'STANDARD' | 'MAXIMUM';
   setOptimizationLevel: (level: 'STANDARD' | 'MAXIMUM') => void;
 }
+const AnalysisDashboard: React.FC<AnalysisDashboardProps> = ({ results, onBack, onBuildResume, optimizationLevel, setOptimizationLevel }) => {
+  const count = useMotionValue(0);
+  const rounded = useTransform(count, (latest) => Math.round(latest));
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isScoreAnimated, setIsScoreAnimated] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-const EnhancedMindBlowingAnalysisDashboard: React.FC<EnhancedMindBlowingAnalysisDashboardProps> = ({ results, onBack, onBuildResume, optimizationLevel, setOptimizationLevel }) => {
-  
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    const animation = animate(count, results.matchScore.total, {
+      duration: 2,
+      ease: "easeOut",
+      delay: 0.8,
+    });
+    return () => animation.stop();
+  }, [results.matchScore.total]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsScoreAnimated(true);
+    }, 2800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!cardRef.current || isMobile) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setMousePosition({ x, y });
+  };
+
   const handleBuildResume = () => {
     if (onBuildResume) {
       onBuildResume();
     }
   };
 
-  // Determine ATS status badge style
-  const atsStatus = results.atsVerdict.willAutoReject 
-    ? { text: "AUTO-REJECT", colorClass: "from-red-500 to-pink-500", bgColor: "bg-red-100", textColor: "text-red-800", icon: "❌" } 
-    : { text: "APPROVED", colorClass: "from-green-500 to-emerald-500", bgColor: "bg-green-100", textColor: "text-green-800", icon: "✅" };
+  const atsStatus = results.atsVerdict.willAutoReject
+    ? { text: "AUTO-REJECT", colorClass: "from-red-500 to-pink-500", bgColor: "bg-red-50", textColor: "text-red-800", icon: "❌", borderGradient: { from: 'from-red-500', via: 'via-orange-500', to: 'to-pink-500' } }
+    : { text: "APPROVED", colorClass: "from-green-500 to-emerald-500", bgColor: "bg-green-50", textColor: "text-green-800", icon: "✅", borderGradient: { from: 'from-green-500', via: 'via-teal-500', to: 'to-cyan-500' } };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50">
-      {/* Enhanced Animated background elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <motion.div 
-          className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full mix-blend-soft-light filter blur-3xl opacity-15"
-          style={{ backgroundColor: '#3b82f6' }}
-          animate={{
-            x: [0, 50, 0],
-            y: [0, -30, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 22,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-        <motion.div 
-          className="absolute top-1/3 right-1/4 w-96 h-96 rounded-full mix-blend-soft-light filter blur-3xl opacity-15"
-          style={{ backgroundColor: '#8b5cf6' }}
-          animate={{
-            x: [0, -40, 0],
-            y: [0, 20, 0],
-            scale: [1, 1.1, 1],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 5,
-          }}
-        />
-        <motion.div 
-          className="absolute bottom-1/4 left-1/3 w-96 h-96 rounded-full mix-blend-soft-light filter blur-3xl opacity-15"
-          style={{ backgroundColor: '#ec4899' }}
-          animate={{
-            x: [0, 30, 0],
-            y: [0, -20, 0],
-            scale: [1, 1.15, 1],
-          }}
-          transition={{
-            duration: 28,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 10,
-          }}
-        />
-      </div>
-
-      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8 z-10">
-        
-        {/* Header - Enhanced Futuristic Style */}
-        <div className="flex flex-col sm:flex-row items-center justify-between mb-8 md:mb-10 gap-4">
-          <div className="w-16 sm:w-24"></div> {/* Spacer for alignment */}
-          
-          <div className="text-center flex-1 px-4">
-            <motion.h1
-              className="text-2xl md:text-3xl lg:text-4xl font-extrabold"
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
-            >
-              <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-600">
-                Resume Analysis Dashboard
-              </span>
-            </motion.h1>
-            <motion.p
-              className="text-sm md:text-base text-gray-600 font-medium mt-1"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
-              Comprehensive Performance Breakdown
-            </motion.p>
-          </div>
-          
-          <motion.button
-            onClick={onBack}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white hover:bg-gray-50 hover:border-blue-300 transition-all duration-300 shadow-md hover:shadow-lg text-sm font-semibold group relative overflow-hidden"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            {/* Button Shine Effect */}
-            <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              <span className="absolute w-0 h-full bg-white rounded-xl transform -skew-x-12 group-hover:w-full transition-all duration-500 ease-out"></span>
-            </span>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8">
+        {/* Background bokeh particles */}
+        <div className="fixed inset-0 overflow-hidden pointer-events-none">
+          {Array.from({ length: 15 }).map((_, i) => (
             <motion.div
-              className="relative z-10"
-              animate={{ x: [0, -3, 0] }}
-              transition={{ duration: 1.2, repeat: Infinity }}
-            >
-              <ArrowLeft className="h-4 w-4 text-gray-700" />
-            </motion.div>
-            <span className="text-gray-700 relative z-10">Back</span>
-          </motion.button>
+              key={`bg-particle-${i}`}
+              className="absolute rounded-full"
+              style={{
+                width: `${Math.random() * 60 + 20}px`,
+                height: `${Math.random() * 60 + 20}px`,
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                background: `hsl(${Math.random() * 360}, 70%, 90%)`,
+                opacity: 0.2,
+                filter: 'blur(30px)',
+              }}
+              animate={{
+                x: [0, (Math.random() - 0.5) * 100],
+                y: [0, (Math.random() - 0.5) * 100],
+              }}
+              transition={{
+                duration: 15 + Math.random() * 15,
+                repeat: Infinity,
+                repeatType: "reverse",
+                ease: "easeInOut"
+              }}
+            />
+          ))}
         </div>
 
-        {/* Hero Score Section - Enhanced with Animation */}
-        <EnhancedModernCard variant="floating" className="mb-10 md:mb-12 text-center">
-          {/* Decorative Elements with animation */}
-          <motion.div 
-            className="absolute top-4 left-4 w-6 h-6 border-l-2 border-t-2 border-blue-300 rounded-tl-lg"
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ duration: 3, repeat: Infinity, repeatType: "reverse" }}
-          />
-          <motion.div 
-            className="absolute top-4 right-4 w-6 h-6 border-r-2 border-t-2 border-purple-300 rounded-tr-lg"
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ duration: 3, repeat: Infinity, repeatType: "reverse", delay: 0.5 }}
-          />
-          <motion.div 
-            className="absolute bottom-4 left-4 w-6 h-6 border-l-2 border-b-2 border-cyan-300 rounded-bl-lg"
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ duration: 3, repeat: Infinity, repeatType: "reverse", delay: 1 }}
-          />
-          <motion.div 
-            className="absolute bottom-4 right-4 w-6 h-6 border-r-2 border-b-2 border-blue-300 rounded-br-lg"
-            animate={{ scale: [1, 1.1, 1] }}
-            transition={{ duration: 3, repeat: Infinity, repeatType: "reverse", delay: 1.5 }}
-          />
-
-          <motion.div 
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full mb-6 border border-blue-200"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.4 }}
-            whileHover={{ scale: 1.05 }}
-          >
-            <Award className="h-4 w-4 text-blue-600" />
-            <span className="font-bold text-blue-900 text-sm">Overall Performance Score</span>
-          </motion.div>
-          
-          <div className="flex justify-center mb-5">
-            <EnhancedAnimatedCircularScore score={results.matchScore.total} size={170} strokeWidth={14} />
-          </div>
-          
-          <motion.h2 
-            className="text-xl md:text-2xl font-extrabold text-gray-900 mb-2"
-            initial={{ opacity: 0, y: 12 }}
+        <div className="text-center mb-8 md:mb-12">
+          <motion.h1
+            className="text-2xl md:text-3xl lg:text-4xl font-extrabold"
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
+            transition={{ delay: 0.15 }}
           >
-            Resume-Job Compatibility Analysis
-          </motion.h2>
-          <motion.p 
-            className="text-gray-600 max-w-xl mx-auto"
+            <span className="block bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-600">
+              Resume Analysis Dashboard
+            </span>
+          </motion.h1>
+          <motion.p
+            className="text-xs md:text-sm text-gray-600 font-medium mt-1"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
+            transition={{ delay: 0.3 }}
           >
-            Your resume has been analyzed against the job requirements using advanced AI algorithms
+            Comprehensive Performance Breakdown
           </motion.p>
-        </EnhancedModernCard>
+        </div>
+        
+        {/* Premium Hero Score Section with Modern Border Animation */}
+        <motion.div
+          ref={cardRef}
+          className="relative mb-8 md:mb-12 text-center overflow-visible"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          onMouseMove={handleMouseMove}
+          style={{
+            transform: isMobile ? 'none' : `perspective(1000px) rotateX(${(mousePosition.y - 150) / 30}deg) rotateY(${(mousePosition.x - 300) / 30}deg)`,
+            transition: 'transform 0.1s ease-out'
+          }}
+        >
+          {/* Modern Animated Gradient Border */}
+          <div className="absolute inset-0 rounded-[32px] md:rounded-[40px] p-1 overflow-visible">
+            <motion.div
+              className="absolute inset-0 rounded-[32px] md:rounded-[40px]"
+              animate={{ 
+                background: [
+                  'conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 45deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 90deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 135deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 180deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 225deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 270deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 315deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                  'conic-gradient(from 360deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #3b82f6)',
+                ]
+              }}
+              transition={{ 
+                background: { 
+                  duration: 4, 
+                  repeat: Infinity, 
+                  ease: "linear" 
+                }
+              }}
+            />
+            <div className="absolute inset-[3px] md:inset-[4px] rounded-[29px] md:rounded-[36px] bg-white"></div>
+          </div>
+          
+          {/* Inner Glow Effect */}
+          <motion.div 
+            className="absolute inset-0 rounded-[32px] md:rounded-[40px] opacity-0"
+            animate={{ opacity: [0, 0.3, 0] }}
+            transition={{ duration: 3, repeat: Infinity }}
+          >
+            <div className="absolute inset-0 rounded-[32px] md:rounded-[40px] bg-gradient-to-br from-blue-400/20 via-purple-400/20 to-pink-400/20"></div>
+          </motion.div>
+          
+          <div className="relative bg-white/90 backdrop-blur-sm rounded-[29px] md:rounded-[36px] p-5 md:p-8 shadow-xl border border-white overflow-hidden">
+            {/* Confetti particles */}
+            {isScoreAnimated && (
+              <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                {Array.from({ length: 30 }).map((_, i) => (
+                  <motion.div
+                    key={`confetti-${i}`}
+                    className="absolute rounded-full"
+                    style={{
+                      width: `${Math.random() * 8 + 3}px`,
+                      height: `${Math.random() * 8 + 3}px`,
+                      left: `${Math.random() * 100}%`,
+                      top: `${Math.random() * 100}%`,
+                      background: `hsl(${Math.random() * 360}, 80%, 70%)`,
+                      opacity: 0.7,
+                    }}
+                    animate={{
+                      y: [0, -100 - Math.random() * 100],
+                      x: [0, (Math.random() - 0.5) * 100],
+                      opacity: [0.7, 0],
+                      rotate: [0, 360],
+                    }}
+                    transition={{
+                      duration: 2 + Math.random() * 3,
+                      repeat: Infinity,
+                      ease: "easeOut"
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+            
+            <div className="relative z-10">
+              <motion.div 
+                className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-gray-50 rounded-full mb-4 md:mb-6 border border-gray-200"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 }}
+              >
+                <Award className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-500" />
+                <span className="font-semibold text-gray-700 text-xs md:text-sm">
+                  Overall Performance Score
+                </span>
+              </motion.div>
+              
+              <div className="flex justify-center mb-4 md:mb-6">
+                <motion.div
+                  animate={isScoreAnimated ? { scale: [1, 1.05, 1] } : {}}
+                  transition={{ duration: 0.5 }}
+                >
+                  <EnhancedAnimatedCircularScore 
+                    score={results.matchScore.total} 
+                    size={isMobile ? 140 : 200}
+                    strokeWidth={isMobile ? 10 : 16}
+                  />
+                </motion.div>
+              </div>
+              
+              <motion.h2 
+                className="text-base md:text-lg font-bold text-gray-800 mb-1 md:mb-2"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.1 }}
+              >
+                Resume-Job Compatibility
+              </motion.h2>
+              <motion.p 
+                className="text-gray-600 max-w-xs mx-auto text-xs md:text-sm"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.2 }}
+              >
+                AI-powered analysis of your resume against job requirements
+              </motion.p>
+            </div>
+          </div>
+        </motion.div>
 
-        {/* Score Breakdown Grid - Enhanced with Animation */}
+        {/* Score Breakdown Grid - Compact for Mobile */}
         <motion.div 
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10 md:mb-12"
+          className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7 }}
@@ -600,121 +645,314 @@ const EnhancedMindBlowingAnalysisDashboard: React.FC<EnhancedMindBlowingAnalysis
           />
         </motion.div>
 
-        {/* Detailed Analysis Section - Enhanced Creative Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6 mb-8">
-          
-          {/* Missing Keywords */}
-          <EnhancedModernCard variant="accent" accentColor="from-red-500 to-pink-500">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-500 rounded-xl flex items-center justify-center shadow-md border border-red-300">
-                <Search className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-lg md:text-xl font-bold text-gray-900">Missing Keywords</h3>
-                <p className="text-xs md:text-sm text-gray-600">Critical terms to include</p>
-              </div>
-            </div>
-            <div className="space-y-2 max-h-60 overflow-y-auto custom-scrollbar pr-2">
-              <AnimatePresence>
-                {results.missingKeywords.slice(0, 15).map((keyword, i) => (
-                  <motion.div 
-                    key={i} 
-                    className="flex items-center gap-2 p-3 bg-gradient-to-r from-red-50 to-pink-50 rounded-lg border border-red-100 hover:shadow-md transition-all duration-300"
-                    initial={{ opacity: 0, x: -15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 15 }}
-                    transition={{ delay: 0.8 + i * 0.06 }}
-                    whileHover={{ x: 12, backgroundColor: 'from-red-100 to-pink-100' }}
-                  >
-                    <AlertTriangle className="h-4 w-4 text-red-500 flex-shrink-0 animate-pulse" />
-                    <span className="font-medium text-red-700 text-sm">{keyword}</span>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          </EnhancedModernCard>
-
-          {/* Recruiter Perspective */}
-          <EnhancedModernCard variant="accent" accentColor="from-blue-500 to-cyan-500">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md border border-blue-300">
-                <User className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-lg md:text-xl font-bold text-gray-900">Recruiter View</h3>
-                <p className="text-xs md:text-sm text-gray-600">Professional assessment</p>
-              </div>
-            </div>
-            <div className="text-center mb-5">
-              <motion.div 
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-100 to-cyan-100 rounded-xl border border-blue-200"
-                initial={{ scale: 0.9 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.9, type: "spring", stiffness: 220 }}
-                whileHover={{ scale: 1.06 }}
-              >
-                <TrendingUp className="h-5 w-5 text-blue-600" />
-                <div>
-                  <motion.div 
-                    className="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-600"
-                    initial={{ scale: 0.85 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 1.1, type: "spring", stiffness: 320 }}
-                  >
-                    {results.recruiterLens.shortlistProbability}%
-                  </motion.div>
-                  <div className="text-xs font-semibold text-blue-800">Shortlist Probability</div>
+        {/* Mobile Vertical Stacked Cards */}
+        <div className="md:hidden mb-6 space-y-4">
+          {/* Missing Keywords Card */}
+          <motion.div
+            className="premium-card premium-card--keywords-new"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+          >
+            <div className="premium-card__content">
+              <header className="premium-card__header">
+                <div className="premium-card__icon-wrapper" style={{ background: 'linear-gradient(135deg, var(--pink), var(--orange))' }}>
+                  <Search className="premium-card__icon" />
                 </div>
-              </motion.div>
+                <div>
+                  <h3 className="premium-card__title">Missing Keywords</h3>
+                  <p className="premium-card__subtitle">Critical terms to include</p>
+                </div>
+              </header>
+              <ul className="premium-card__keyword-list">
+                {results.missingKeywords.slice(0, 5).map((keyword, index) => (
+                  <motion.li
+                    key={keyword}
+                    className="premium-card__keyword-item"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 * index + 0.2 }}
+                  >
+                    <div className="premium-card__keyword-dot" style={{ backgroundColor: 'var(--pink)' }}></div>
+                    <span className="text-xs">{keyword}</span>
+                  </motion.li>
+                ))}
+              </ul>
             </div>
-            <div className="p-4 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg border border-blue-100">
-              <p className="text-gray-700 leading-relaxed text-sm">{results.recruiterLens.verdict}</p>
-            </div>
-          </EnhancedModernCard>
+          </motion.div>
 
-          {/* ATS Verdict */}
-          <EnhancedModernCard variant="accent" accentColor={atsStatus.colorClass}>
-            <div className="flex items-center gap-3 mb-5">
-              <div className={`w-12 h-12 bg-gradient-to-br ${atsStatus.colorClass} rounded-xl flex items-center justify-center shadow-md border ${atsStatus.colorClass.replace('from-', 'border-').replace('-500', '-300')}`}>
-                <Brain className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-lg md:text-xl font-bold text-gray-900">ATS Decision</h3>
-                <p className="text-xs md:text-sm text-gray-600">System evaluation</p>
-              </div>
-            </div>
-            <div className="text-center mb-5">
-              <motion.div 
-                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl text-lg font-black text-white shadow-lg ${atsStatus.colorClass} border ${atsStatus.colorClass.replace('from-', 'border-').replace('-500', '-300')}`}
-                initial={{ scale: 0.9 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 1.0, type: "spring", stiffness: 220 }}
-                whileHover={{ scale: 1.06 }}
+          {/* Recruiter View Card */}
+          <motion.div
+            className="premium-card premium-card--recruiter-new"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut', delay: 0.1 }}
+          >
+            <div className="premium-card__content">
+              <header className="premium-card__header">
+                <div className="premium-card__icon-wrapper" style={{ background: 'linear-gradient(135deg, var(--blue), var(--teal))' }}>
+                  <TrendingUp className="premium-card__icon" />
+                </div>
+                <div>
+                  <h3 className="premium-card__title">Recruiter View</h3>
+                  <p className="premium-card__subtitle">Professional assessment</p>
+                </div>
+              </header>
+              <div
+                className="premium-card__metric text-4xl"
+                style={{ backgroundImage: 'linear-gradient(135deg, var(--blue), var(--teal))' }}
               >
-                <motion.span
-                  animate={{ scale: [1, 1.25, 1] }}
-                  transition={{ duration: 2.2, repeat: Infinity }}
+                {results.recruiterLens.shortlistProbability}%
+              </div>
+              <p className="premium-card__subtitle text-xs text-center" style={{ marginTop: '-15px' }}>Shortlist Probability</p>
+            </div>
+          </motion.div>
+
+          {/* ATS Decision Card */}
+          <motion.div
+            className="premium-card premium-card--ats-new"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut', delay: 0.2 }}
+          >
+            <div className="premium-card__content">
+              <header className="premium-card__header">
+                <div className="premium-card__icon-wrapper" style={{ background: 'linear-gradient(135deg, var(--magenta), var(--purple))' }}>
+                  <Brain className="premium-card__icon" />
+                </div>
+                <div>
+                  <h3 className="premium-card__title">ATS Decision</h3>
+                  <p className="premium-card__subtitle">System evaluation</p>
+                </div>
+              </header>
+              
+              {/* Compact Verdict */}
+              <div className="flex items-center justify-between mb-3 p-2.5 rounded-lg bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-200">
+                <div className="flex items-center">
+                  <div className={`w-2 h-2 rounded-full mr-2 ${results.atsVerdict.willAutoReject ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                  <span className="font-semibold text-gray-700 text-xs">Status</span>
+                </div>
+                <motion.div
+                  className={`px-2.5 py-1 rounded-full font-bold text-[10px] ${
+                    results.atsVerdict.willAutoReject 
+                      ? 'bg-red-100 text-red-800' 
+                      : 'bg-green-100 text-green-800'
+                  }`}
+                  initial={{ scale: 0.8 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 300 }}
                 >
-                  {atsStatus.icon}
-                </motion.span>
-                <span>{atsStatus.text}</span>
-              </motion.div>
+                  {results.atsVerdict.willAutoReject ? 'REJECTED' : 'PASSED'}
+                </motion.div>
+              </div>
+              
+              {/* Key Metrics */}
+              <div className="grid grid-cols-2 gap-2.5 mb-3">
+                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-2.5 rounded-lg border border-blue-100">
+                  <div className="text-[10px] text-blue-600 font-semibold mb-0.5">Match Rate</div>
+                  <div className="text-base font-bold text-blue-800">
+                    {results.matchScore.atsCompatibility}%
+                  </div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-2.5 rounded-lg border border-purple-100">
+                  <div className="text-[10px] text-purple-600 font-semibold mb-0.5">Keywords</div>
+                  <div className="text-base font-bold text-purple-800">
+                    {results.missingKeywords.length}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Critical Issues */}
+              <div>
+                <h4 className="font-semibold text-gray-800 flex items-center mb-1.5 text-xs">
+                  <AlertTriangle className={`w-3 h-3 mr-1 ${results.atsVerdict.willAutoReject ? 'text-red-500' : 'text-orange-500'}`} />
+                  Critical Issues
+                </h4>
+                <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
+                  {results.atsVerdict.reason.split('. ').filter(Boolean).slice(0, 2).map((sentence, index) => (
+                    <motion.div
+                      key={index}
+                      className="flex items-start p-2 bg-gray-50 rounded-md border border-gray-200"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.1 * index + 0.3 }}
+                    >
+                      <div 
+                        className="mt-1 w-1 h-1 rounded-full flex-shrink-0"
+                        style={{ 
+                          backgroundColor: results.atsVerdict.willAutoReject 
+                            ? 'var(--orange)' 
+                            : 'var(--blue)' 
+                        }}
+                      ></div>
+                      <span className="ml-2 text-gray-700 text-[10px]">
+                        {sentence.trim() + (sentence.endsWith('.') ? '' : '.')}
+                      </span>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className={`p-4 bg-gradient-to-br ${atsStatus.bgColor} rounded-lg border ${atsStatus.bgColor.replace('bg-', 'border-').replace('-100', '-200')}`}>
-              <p className={`text-${atsStatus.textColor.replace('text-', '')} leading-relaxed text-sm`}>{results.atsVerdict.reason}</p>
-            </div>
-          </EnhancedModernCard>
+          </motion.div>
         </div>
 
-        {/* Resume Builder CTA Placeholder - Enhanced */}
+        {/* Desktop Grid Cards */}
+        <div className="hidden md:grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <motion.div
+            className="premium-card premium-card--keywords-new"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+          >
+            <div className="premium-card__content">
+              <header className="premium-card__header">
+                <div className="premium-card__icon-wrapper" style={{ background: 'linear-gradient(135deg, var(--pink), var(--orange))' }}>
+                  <Search className="premium-card__icon" />
+                </div>
+                <div>
+                  <h3 className="premium-card__title">Missing Keywords</h3>
+                  <p className="premium-card__subtitle">Critical terms to include</p>
+                </div>
+              </header>
+              <ul className="premium-card__keyword-list">
+                {results.missingKeywords.slice(0, 8).map((keyword, index) => (
+                  <motion.li
+                    key={keyword}
+                    className="premium-card__keyword-item"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 * index + 0.2 }}
+                  >
+                    <div className="premium-card__keyword-dot" style={{ backgroundColor: 'var(--pink)' }}></div>
+                    {keyword}
+                  </motion.li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+
+          <motion.div
+            className="premium-card premium-card--recruiter-new"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut', delay: 0.1 }}
+          >
+            <div className="premium-card__content">
+              <header className="premium-card__header">
+                <div className="premium-card__icon-wrapper" style={{ background: 'linear-gradient(135deg, var(--blue), var(--teal))' }}>
+                  <TrendingUp className="premium-card__icon" />
+                </div>
+                <div>
+                  <h3 className="premium-card__title">Recruiter View</h3>
+                  <p className="premium-card__subtitle">Professional assessment</p>
+                </div>
+              </header>
+              <div
+                className="premium-card__metric"
+                style={{ backgroundImage: 'linear-gradient(135deg, var(--blue), var(--teal))' }}
+              >
+                {results.recruiterLens.shortlistProbability}%
+              </div>
+              <p className="premium-card__subtitle text-center" style={{ marginTop: '-20px' }}>Shortlist Probability</p>
+            </div>
+          </motion.div>
+
+          {/* Redesigned Modern ATS Decision Card */}
+          <motion.div
+            className="premium-card premium-card--ats-new"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut', delay: 0.2 }}
+          >
+            <div className="premium-card__content">
+              <header className="premium-card__header">
+                <div className="premium-card__icon-wrapper" style={{ background: 'linear-gradient(135deg, var(--magenta), var(--purple))' }}>
+                  <Brain className="premium-card__icon" />
+                </div>
+                <div>
+                  <h3 className="premium-card__title">ATS Decision</h3>
+                  <p className="premium-card__subtitle">System evaluation</p>
+                </div>
+              </header>
+              
+              {/* Modern Compact Verdict */}
+              <div className="flex items-center justify-between mb-5 p-4 rounded-2xl bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-200">
+                <div className="flex items-center">
+                  <div className={`w-3 h-3 rounded-full mr-3 ${results.atsVerdict.willAutoReject ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                  <span className="font-semibold text-gray-700">Status</span>
+                </div>
+                <motion.div
+                  className={`px-4 py-2 rounded-full font-bold text-sm ${
+                    results.atsVerdict.willAutoReject 
+                      ? 'bg-red-100 text-red-800' 
+                      : 'bg-green-100 text-green-800'
+                  }`}
+                  initial={{ scale: 0.8 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                >
+                  {results.atsVerdict.willAutoReject ? 'REJECTED' : 'PASSED'}
+                </motion.div>
+              </div>
+              
+              {/* Key Metrics */}
+              <div className="grid grid-cols-2 gap-4 mb-5">
+                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-2xl border border-blue-100">
+                  <div className="text-xs text-blue-600 font-semibold mb-1">Match Rate</div>
+                  <div className="text-xl font-bold text-blue-800">
+                    {results.matchScore.atsCompatibility}%
+                  </div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-4 rounded-2xl border border-purple-100">
+                  <div className="text-xs text-purple-600 font-semibold mb-1">Keywords</div>
+                  <div className="text-xl font-bold text-purple-800">
+                    {results.missingKeywords.length}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Critical Issues */}
+              <div>
+                <h4 className="font-semibold text-gray-800 flex items-center mb-3">
+                  <AlertTriangle className={`w-4 h-4 mr-2 ${results.atsVerdict.willAutoReject ? 'text-red-500' : 'text-orange-500'}`} />
+                  Critical Issues
+                </h4>
+                <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
+                  {results.atsVerdict.reason.split('. ').filter(Boolean).slice(0, 3).map((sentence, index) => (
+                    <motion.div
+                      key={index}
+                      className="flex items-start p-3 bg-gray-50 rounded-xl border border-gray-200"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.1 * index + 0.3 }}
+                    >
+                      <div 
+                        className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0"
+                        style={{ 
+                          backgroundColor: results.atsVerdict.willAutoReject 
+                            ? 'var(--orange)' 
+                            : 'var(--blue)' 
+                        }}
+                      ></div>
+                      <span className="ml-3 text-gray-700 text-sm">
+                        {sentence.trim() + (sentence.endsWith('.') ? '' : '.')}
+                      </span>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
         {onBuildResume && (
           <motion.div
-            className="text-center mb-8"
+            className="text-center mb-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.2 }}
           >
-            <div className="flex justify-center space-x-4 mb-4">
+            <div className="flex flex-col sm:flex-row justify-center space-y-2 sm:space-y-0 sm:space-x-4 mb-4">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
                   type="radio"
@@ -724,7 +962,7 @@ const EnhancedMindBlowingAnalysisDashboard: React.FC<EnhancedMindBlowingAnalysis
                   onChange={() => setOptimizationLevel('STANDARD')}
                   className="form-radio h-4 w-4 text-blue-600"
                 />
-                <span className="text-gray-700">Standard Optimization</span>
+                <span className="text-gray-700 text-sm">Standard Optimization</span>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -735,40 +973,25 @@ const EnhancedMindBlowingAnalysisDashboard: React.FC<EnhancedMindBlowingAnalysis
                   onChange={() => setOptimizationLevel('MAXIMUM')}
                   className="form-radio h-4 w-4 text-purple-600"
                 />
-                <span className="text-gray-700">Fully Optimized Resume</span>
+                <span className="text-gray-700 text-sm">Fully Optimized Resume</span>
               </label>
             </div>
             <button
               onClick={handleBuildResume}
-              className="relative px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-extrabold text-lg rounded-2xl shadow-2xl hover:shadow-blue-500/40 hover:from-blue-700 hover:to-purple-700 transition-all duration-300 transform hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-blue-500/50 overflow-hidden group"
+              className="relative px-5 py-2.5 md:px-6 md:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-sm md:text-base rounded-lg md:rounded-xl shadow-md hover:shadow-blue-500/30 hover:from-blue-700 hover:to-purple-700 transition-all duration-300 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 overflow-hidden group"
             >
-              {/* Enhanced Button Shine Effect */}
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="absolute w-0 h-full bg-white/30 rounded-2xl transform -skew-x-12 group-hover:w-full transition-all duration-1000 ease-out"></span>
+                <span className="absolute w-0 h-full bg-white/20 rounded-lg md:rounded-xl transform -skew-x-12 group-hover:w-full transition-all duration-700 ease-out"></span>
               </span>
-              {/* Enhanced Pulsing Border Effect */}
-              <motion.span 
-                className="absolute inset-0 rounded-2xl border-2 border-blue-400"
-                animate={{ 
-                  boxShadow: [
-                    '0 0 0 0 rgba(59, 130, 246, 0.5)',
-                    '0 0 0 12px rgba(59, 130, 246, 0)',
-                    '0 0 0 0 rgba(59, 130, 246, 0.5)',
-                  ],
-                }}
-                transition={{ duration: 2.8, repeat: Infinity }}
-              />
               <span className="relative z-10 flex items-center justify-center">
-                <BarChart3 className="mr-3 h-6 w-6" />
+                <BarChart3 className="mr-1.5 h-4 w-4 md:mr-2 md:h-5 md:w-5" />
                 Build Optimized Resume
               </span>
             </button>
           </motion.div>
         )}
-
       </div>
     </div>
   );
 };
-
-export default EnhancedMindBlowingAnalysisDashboard;
+export default AnalysisDashboard;

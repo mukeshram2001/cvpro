@@ -16,15 +16,33 @@ ${resumeText}
 JOB DESCRIPTION:
 ${jobDescriptionText}
 
-Return ONLY this JSON structure with NO additional text:
+Return ONLY a JSON object with the following structure, filled with your analysis. DO NOT add any extra text.
 {
-  "matchScore": { "total": 0, "hardSkills": 0, "softSkills": 0, "roleAlignment": 0, "atsCompatibility": 0 },
-  "missingKeywords": [],
-  "actionPlan": [],
-  "recruiterLens": { "positives": [], "redFlags": [], "shortlistProbability": 0, "verdict": "" },
-  "atsVerdict": { "willAutoReject": true, "reason": "" },
-  "rewriteSuggestions": { "headline": "", "summary": "", "experienceBullet": "" },
-  "coverLetter": ""
+  "matchScore": {
+    "total": "number (0-100)",
+    "hardSkills": "number (0-25)",
+    "softSkills": "number (0-25)",
+    "roleAlignment": "number (0-25)",
+    "atsCompatibility": "number (0-25)"
+  },
+  "missingKeywords": ["string"],
+  "actionPlan": ["string"],
+  "recruiterLens": {
+    "positives": ["string"],
+    "redFlags": ["string"],
+    "shortlistProbability": "number (0-100)",
+    "verdict": "string"
+  },
+  "atsVerdict": {
+    "willAutoReject": "boolean",
+    "reason": "string"
+  },
+  "rewriteSuggestions": {
+    "headline": "string",
+    "summary": "string",
+    "experienceBullet": "string"
+  },
+  "coverLetter": "string"
 }
 `;
 

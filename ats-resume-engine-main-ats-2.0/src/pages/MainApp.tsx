@@ -7,6 +7,8 @@ import InputSection from '@/components/InputSection';
 import AnalysisDashboard from '@/components/AnalysisDashboard';
 import OptimizedResumeDisplay from '@/components/OptimizedResumeDisplay';
 import BuildingResumeView from '@/components/BuildingResumeView';
+import NewBuildingResumeView from '@/components/NewBuildingResumeView';
+import BackButton from '@/components/BackButton';
 import { AnalysisResult, OptimizedResume } from '@/types/analysis';
 import { analyzeResume } from '@/services/analysis.service';
 import { buildStandardResume } from '@/services/standard-resume.service';
@@ -126,19 +128,16 @@ const MainApp = () => {
 
   return (
     <div className="min-h-screen relative overflow-hidden hero-mesh">
-      <header className="w-full py-6 px-4 flex items-center justify-between bg-white/80 backdrop-blur-lg border-b border-gray-200 shadow-sm">
+      <header className="w-full py-3 px-4 sm:py-4 sm:px-6 flex items-center justify-between bg-white/80 backdrop-blur-lg border-b border-gray-200 shadow-sm sticky top-0 z-50">
         <div className="flex-1">
           <HeaderLogo />
         </div>
-        <div className="flex-1 text-center">
-          <span className="font-bold text-lg text-gray-700">{getPageTitle()}</span>
+        <div className="flex-1 text-center hidden sm:block">
+          <span className="font-bold text-base sm:text-lg text-gray-700">{getPageTitle()}</span>
         </div>
         <div className="flex-1 flex justify-end">
           {(currentState === 'results' || currentState === 'optimized') && (
-            <ModernButton variant="primary" onClick={handleBackToInput}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </ModernButton>
+            <BackButton onClick={handleBackToInput} label="Start Over" variant="soft" size="sm" />
           )}
         </div>
       </header>
@@ -148,7 +147,7 @@ const MainApp = () => {
             <InputSection onAnalyze={handleAnalyze} isLoading={isLoading} />
           )}
           {currentState === 'analyzing' && (
-            <BuildingResumeView />
+            <NewBuildingResumeView onBack={handleBackToInput} />
           )}
           {currentState === 'results' && analysisResults && (
             <AnalysisDashboard
@@ -160,7 +159,7 @@ const MainApp = () => {
             />
           )}
           {currentState === 'building-resume' && (
-            <BuildingResumeView />
+            <NewBuildingResumeView onBack={handleBackToResults} />
           )}
           {currentState === 'optimized' && optimizedResume && (
             <OptimizedResumeDisplay 
